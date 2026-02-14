@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <a class="pill" href="index.html">Back to shop</a>
+    <div class="spacer"></div>
+    <a class="pill" href="login.html">Login</a>
+    <a class="pill" href="cart.html">Cart</a>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h1>Sign Up</h1>
+    <p id="status" style="font-weight:900;"></p>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <form id="signupForm">
+      <label style="font-weight:900;">First name</label><br>
+      <input id="fname" type="text" required
+        style="width:100%; padding:12px; border:2px solid #111; border-radius:12px; margin-top:8px;">
+
+      <div style="height:12px;"></div>
+
+      <label style="font-weight:900;">Date of birth</label><br>
+      <input id="dob" type="date"
+        style="width:100%; padding:12px; border:2px solid #111; border-radius:12px; margin-top:8px;">
+
+      <div style="height:12px;"></div>
+
+      <label style="font-weight:900;">Email</label><br>
+      <input id="email" type="email" required
+        style="width:100%; padding:12px; border:2px solid #111; border-radius:12px; margin-top:8px;">
+
+      <div style="height:12px;"></div>
+
+      <label style="font-weight:900;">Password</label><br>
+      <input id="pw" type="password" required
+        style="width:100%; padding:12px; border:2px solid #111; border-radius:12px; margin-top:8px;">
+
+      <div style="height:12px;"></div>
+
+      <label style="font-weight:900;">Re-enter password</label><br>
+      <input id="pw2" type="password" required
+        style="width:100%; padding:12px; border:2px solid #111; border-radius:12px; margin-top:8px;">
+
+      <div style="margin-top:14px;">
+        <label style="font-weight:900;">
+          <input id="rules" type="checkbox"> I agree to the website rules
+        </label>
+        <br>
+        <label style="font-weight:900;">
+          <input id="notify" type="checkbox"> I allow notifications
+        </label>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-solid" type="submit">Create account</button>
+        <a class="btn" href="login.html">Back to login</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/site.js"></script>
+<script>
+  function showStatus(text){
+    document.getElementById("status").textContent = text;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    showStatus("Fill out the form to create your account.");
+
+    document.getElementById("signupForm").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      var fname = document.getElementById("fname").value;
+      var dob = document.getElementById("dob").value;
+      var email = document.getElementById("email").value;
+      var pw = document.getElementById("pw").value;
+      var pw2 = document.getElementById("pw2").value;
+      var rules = document.getElementById("rules").checked;
+      var notify = document.getElementById("notify").checked;
+
+      if(!rules){
+        showStatus("You must agree to the website rules.");
+        return;
+      }
+
+      if(pw.length < 4){
+        showStatus("Password must be at least 4 characters.");
+        return;
+      }
+
+      if(pw !== pw2){
+        showStatus("Passwords do not match.");
+        return;
+      }
+
+      // Save the "account" data (demo storage)
+      save("account", {
+        firstName: fname,
+        dob: dob,
+        email: email,
+        notify: notify
+      });
+
+      // Log them in right away
+      save("isLoggedIn", true);
+      save("user", { email: email });
+
+      showStatus("Account created. Logging you in...");
+      window.location.href = "main.html";
+    });
+  });
+</script>
+
+</body>
+</html>

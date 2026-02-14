@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <a class="pill" href="index.html">Back to shop</a>
+    <div class="spacer"></div>
+    <a class="pill" href="login.html">Login</a>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h1>Your Cart</h1>
+    <p id="status" style="font-weight:900;"></p>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h2>Items</h2>
+    <div id="cartList"></div>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h2>Checkout</h2>
+
+    <label style="font-weight:900;">Discount code</label><br>
+    <input id="code" type="text" placeholder="SAVE10" style="width:100%; padding:12px; border:2px solid #111; border-radius:12px; margin-top:8px;">
+
+    <div style="margin-top:14px; display:grid; gap:8px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span style="font-weight:900;">Subtotal</span>
+        <span id="subtotal">$0.00</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span style="font-weight:900;">Total</span>
+        <span id="total">$0.00</span>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn" onclick="clearAll()">Clear cart</button>
+      <button class="btn btn-solid" onclick="checkout()">Place order</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/site.js"></script>
+<script>
+  function money(n){
+    return "$" + Number(n).toFixed(2);
+  }
+
+  function renderCart(){
+    var cart = getCart();
+    var list = document.getElementById("cartList");
+    list.innerHTML = "";
+
+    if(cart.length === 0){
+      list.innerHTML = "<p>Your cart is empty.</p>";
+      document.getElementById("subtotal").textContent = money(0);
+      document.getElementById("total").textContent = money(0);
+      return;
+    }
+
+    var subtotal = 0;
+
+    for(var i = 0; i < cart.length; i++){
+      subtotal += cart[i].price;
+
+      var row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.justifyContent = "space-between";
+      row.style.alignItems = "center";
+      row.style.gap = "10px";
+      row.style.borderTop = "2px solid #111";
+      row.style.padding = "10px 0";
+
+      var left = document.createElement("div");
+      left.innerHTML = "<div style='font-weight:900;'>" + cart[i].name + "</div><div>" + money(cart[i].price) + "</div>";
+
+      var btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = "Remove";
+      btn.setAttribute("data-index", i);
+      btn.onclick = function(){
+        var idx = Number(this.getAttribute("data-index"));
+        removeFromCart(idx);
+        renderCart();
+      };
+
+      row.appendChild(left);
+      row.appendChild(btn);
+      list.appendChild(row);
+    }
+
+    document.getElementById("subtotal").textContent = money(subtotal);
+
+    // show total preview with discount (if typed)
+    updateTotalPreview();
+  }
+
+  function updateTotalPreview(){
+    var cart = getCart();
+    var subtotal = 0;
+    for(var i = 0; i < cart.length; i++){
+      subtotal += cart[i].price;
+    }
+
+    var code = document.getElementById("code").value;
+    var total = subtotal;
+
+    if(code && code.toUpperCase() === "SAVE10"){
+      total = total * 0.9;
+    }
+
+    document.getElementById("total").textContent = money(total);
+  }
+
+  function clearAll(){
+    clearCart();
+    document.getElementById("status").textContent = "Cart cleared.";
+    renderCart();
+  }
+
+  function checkout(){
+    var code = document.getElementById("code").value;
+    var res = placeOrder(code);
+
+    if(!res.ok){
+      document.getElementById("status").textContent = res.msg;
+      return;
+    }
+
+    window.location.href = "confirmation.html";
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    document.getElementById("code").addEventListener("input", updateTotalPreview);
+    renderCart();
+  });
+</script>
+
+</body>
+</html>
