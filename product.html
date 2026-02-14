@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="topbar">
+    <a class="pill" href="index.html">Home</a>
+
+    <span id="userStatus" class="pill">Guest</span>
+    <button id="logoutBtn" class="pill" style="display:none;" type="button">Logout</button>
+
+    <div class="spacer"></div>
+
+    <a class="pill" href="login.html">Login</a>
+    <a id="cartLink" class="pill" href="cart.html">Cart (0)</a>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h1 id="productName">Product</h1>
+    <p id="productPrice" style="font-weight:900;"></p>
+    <p id="msg" style="font-weight:900;"></p>
+  </div>
+
+  <div class="panel product-card" style="margin-top:14px;">
+    <img id="productImg" class="product-img" src="" alt="">
+    <div>
+      <p id="productType"></p>
+      <p id="productStock"></p>
+      <button id="addBtn" class="btn btn-solid" type="button">Add to cart</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/site.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  function updateUserStatus(){
+    var isLoggedIn = load("isLoggedIn", false);
+    var user = load("user", null);
+
+    var status = document.getElementById("userStatus");
+    var logoutBtn = document.getElementById("logoutBtn");
+
+    if(isLoggedIn && user && user.email){
+      status.textContent = "Logged in as: " + user.email;
+      logoutBtn.style.display = "inline-block";
+    } else {
+      status.textContent = "Guest";
+      logoutBtn.style.display = "none";
+    }
+  }
+
+  function updateCartCount(){
+    var cart = getCart();
+    document.getElementById("cartLink").textContent = "Cart (" + cart.length + ")";
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", function(){
+    logout();
+    updateUserStatus();
+  });
+
+  updateUserStatus();
+  updateCartCount();
+
+  // GET id from URL
+  var params = new URLSearchParams(window.location.search);
+  var id = params.get("id");
+
+  if(!id){
+    document.getElementById("msg").textContent = "No product selected.";
+    document.getElementById("addBtn").style.display = "none";
+    return;
+  }
+
+  var item = getItem(id);
+
+  if(!item){
+    document.getElementById("msg").textContent = "Product not found.";
+    document.getElementById("addBtn").style.display = "none";
+    return;
+  }
+
+  // Display info
+  document.getElementById("productName").textContent = item.name;
+  document.getElementById("productPrice").textContent = "$" + item.price;
+  document.getElementById("productType").textContent = "Type: " + item.type;
+  document.getElementById("productStock").textContent = "Stock: " + item.stock;
+
+  // Pick an image based on id
+  var img = document.getElementById("productImg");
+
+  if(id === "gpu2060"){
+    img.src = "images/gtx1060.jpg";
+    img.alt = "GPU";
+  } else if(id === "psu600"){
+    img.src = "images/600wpsu.jpg";
+    img.alt = "PSU";
+  } else if(id === "miniBuild"){
+    img.src = "images/minipc.jpg";
+    img.alt = "Mini PC Build";
+  } else {
+    img.src = "";
+    img.alt = "";
+  }
+
+  // Add to cart button
+  document.getElementById("addBtn").addEventListener("click", function(){
+    var res = addToCart(id);
+    document.getElementById("msg").textContent = res.msg;
+    updateCartCount();
+  });
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Main Catalog</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+
+    <span id="userStatus" class="pill">Guest</span>
+    <button id="logoutBtn" class="pill" style="display:none;" type="button">Logout</button>
+
+    <div class="spacer"></div>
+
+    <a class="pill" href="login.html">Login</a>
+    <a id="cartLink" class="pill" href="cart.html">Cart (0)</a>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h1>PC Parts + Builds</h1>
+    <p id="msg" style="font-weight:900;"></p>
+  </div>
+
+  <div class="catalog-wrap">
+
+    <div class="panel product-card">
+      <img class="product-img" src="images/gtx1060.jpg" alt="RTX 2060 8GB">
+      <div>
+        <h2>RTX 2060 8GB</h2>
+        <p>$160</p>
+        <button class="btn btn-solid add-btn" data-id="gpu2060">
+          Add to cart
+        </button>
+      </div>
+    </div>
+
+    <div class="panel product-card">
+		<img class="product-img" src="images/600wpsu.jpg" alt="600W PSU">
+      <div>
+        <h2>600W PSU</h2>
+        <p>$40</p>
+        <button class="btn btn-solid add-btn" data-id="psu600">
+          Add to cart
+        </button>
+      </div>
+    </div>
+
+    <div class="panel product-card">
+    <img class="product-img" src="images/minipc.jpg" alt="Mini Build">
+      <div>
+        <h2>Mini Build (i5/16GB/1TB)</h2>
+        <p>$499.99</p>
+        <button class="btn btn-solid add-btn" data-id="miniBuild">
+          Add to cart
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/site.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+  function updateUserStatus(){
+    var isLoggedIn = load("isLoggedIn", false);
+    var user = load("user", null);
+
+    var status = document.getElementById("userStatus");
+    var logoutBtn = document.getElementById("logoutBtn");
+
+    if(isLoggedIn && user && user.email){
+      status.textContent = "Logged in as: " + user.email;
+      logoutBtn.style.display = "inline-block";
+    } else {
+      status.textContent = "Guest";
+      logoutBtn.style.display = "none";
+    }
+  }
+
+  function updateCartCount(){
+    var cart = getCart();
+    var cartLink = document.getElementById("cartLink");
+    cartLink.textContent = "Cart (" + cart.length + ")";
+  }
+
+  // Setup logout button
+  document.getElementById("logoutBtn").addEventListener("click", function(){
+    logout();
+    updateUserStatus();
+  });
+
+  // Setup add-to-cart buttons
+  var buttons = document.querySelectorAll(".add-btn");
+
+  for(var i = 0; i < buttons.length; i++){
+    buttons[i].addEventListener("click", function(){
+      var id = this.getAttribute("data-id");
+      var res = addToCart(id);
+      document.getElementById("msg").textContent = res.msg;
+      updateCartCount();
+    });
+  }
+
+  // Initial load
+  updateUserStatus();
+  updateCartCount();
+
+});
+</script>
+
+</body>
+</html>
